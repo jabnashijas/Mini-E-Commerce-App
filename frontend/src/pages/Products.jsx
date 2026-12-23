@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import ProductCard from "./ProductCard";
 import axios from "axios";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useLocation } from "react-router-dom";
 
 function Products() {
   const [products, setProducts] = useState([]);
@@ -12,10 +12,15 @@ function Products() {
 
   const { search, category, sort } = useOutletContext();
 
+  const location = useLocation();
+  const newProductId = location.state?.newProductId;
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-       const response = await axios.get(`${import.meta.env.VITE_API_URL}/products`);
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/products`
+        );
         setProducts(response.data);
       } catch (error) {
         console.error("Error fetching products", error);
@@ -44,6 +49,23 @@ function Products() {
     sortedProducts.sort((a, b) => b.price - a.price);
   }
 
+  // Find newly added product page
+  useEffect(() => {
+    if (newProductId && products.length > 0) {
+      const productIndex = sortedProducts.findIndex(
+        (product) => product._id === newProductId
+      );
+
+      if (productIndex !== -1) {
+        const newPage = Math.ceil(
+          (productIndex + 1) / productsPerPage
+        );
+
+        setCurrentPage(newPage);
+      }
+    }
+  }, [products, newProductId, search, category, sort]);
+
   // Pagination
   const totalPages = Math.ceil(
     sortedProducts.length / productsPerPage
@@ -61,16 +83,16 @@ function Products() {
   ));
 
   return (
-  <div className="bg-slate-50 min-h-screen p-6">
-    <h2 className="text-3xl font-bold text-blue-950 mb-6">
-  Our Products
-</h2>
+    <div className="bg-slate-50 min-h-screen p-6">
+      <h2 className="text-3xl font-bold text-blue-950 mb-6">
+        Our Products
+      </h2>
 
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
         {currentProducts.length === 0 ? (
-         <p className="col-span-full text-center text-gray-500 text-lg py-12">
-  No products found.
-</p>
+          <p className="col-span-full text-center text-gray-500 text-lg py-12">
+            No products found.
+          </p>
         ) : (
           renderProductsList
         )}

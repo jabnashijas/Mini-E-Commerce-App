@@ -40,7 +40,9 @@ function AddProduct() {
 
         image: "",
       });
-      navigate("/products")
+     navigate("/products", {
+  state: { newProductId: response.data._id }
+});
     
     } catch (error) {
       console.error("Error adding product", error);
