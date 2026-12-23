@@ -12,7 +12,6 @@ import {
 function Products() {
   const dispatch = useDispatch();
 
-  // Get Redux state
   const { products, loading, error } = useSelector(
     (state) => state.products
   );
@@ -27,10 +26,10 @@ function Products() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Receive new product ID
+
   const newProductId = location.state?.newProductId;
 
-  // Highlight new product for 5 seconds
+  
   useEffect(() => {
     if (newProductId) {
       setHighlightId(newProductId);
@@ -43,12 +42,11 @@ function Products() {
     }
   }, [newProductId]);
 
-  // Fetch Products using Redux
   useEffect(() => {
     dispatch(fetchProducts());
   }, [dispatch]);
 
-  // Search and Filter
+
   const filteredProducts = products.filter(
     (product) =>
       product.name.toLowerCase().includes(search.toLowerCase()) &&
@@ -56,7 +54,7 @@ function Products() {
         product.category.toLowerCase() === category.toLowerCase())
   );
 
-  // Sorting
+
   const sortedProducts = [...filteredProducts];
 
   if (sort === "low-high") {
@@ -67,7 +65,7 @@ function Products() {
     sortedProducts.sort((a, b) => b.price - a.price);
   }
 
-  // Find newly added product page
+
   const productIndex = sortedProducts.findIndex(
     (product) => product._id === highlightId
   );
@@ -77,7 +75,7 @@ function Products() {
       ? Math.ceil((productIndex + 1) / productsPerPage)
       : null;
 
-  // Pagination
+ 
   const totalPages = Math.ceil(
     sortedProducts.length / productsPerPage
   );
@@ -95,7 +93,7 @@ function Products() {
     endIndex
   );
 
-  // Display Products
+
   const renderProductsList = currentProducts.map((product) => (
     <ProductCard
       key={product._id}
@@ -104,7 +102,6 @@ function Products() {
     />
   ));
 
-  // Loading UI
   if (loading) {
     return (
       <p className="text-center mt-10 text-gray-500">
@@ -113,7 +110,7 @@ function Products() {
     );
   }
 
-  // Error UI
+
   if (error) {
     return (
       <p className="text-center mt-10 text-red-500">

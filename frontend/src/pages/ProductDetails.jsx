@@ -44,7 +44,6 @@ function ProductDetails() {
 
         <div className="bg-white rounded-2xl shadow-md overflow-hidden grid md:grid-cols-2 gap-8 p-6 md:p-10">
 
-          {/* Product Image */}
           <div className="bg-gray-50 rounded-xl flex items-center justify-center p-5">
             <img
               src={product.image}
@@ -53,7 +52,7 @@ function ProductDetails() {
             />
           </div>
 
-          {/* Product Information */}
+        
           <div className="flex flex-col justify-center">
 
             <span className="bg-blue-50 text-blue-950 text-sm font-semibold px-4 py-2 rounded-full w-fit">
