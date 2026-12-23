@@ -1,12 +1,24 @@
+
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProducts } from "../features/productSlice";
 import { useEffect, useState } from "react";
 import ProductCard from "./ProductCard";
-import axios from "axios";
-import { useOutletContext, useLocation, useNavigate } from "react-router-dom";
+import {
+  useOutletContext,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 function Products() {
-  const [products, setProducts] = useState([]);
+  const dispatch = useDispatch();
+
+  // Get Redux state
+  const { products, loading, error } = useSelector(
+    (state) => state.products
+  );
+
   const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [highlightId, setHighlightId] = useState(null);
 
   const productsPerPage = 6;
 
@@ -15,33 +27,33 @@ function Products() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Receive new product ID
   const newProductId = location.state?.newProductId;
 
-
+  // Highlight new product for 5 seconds
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/products`,
-        );
+    if (newProductId) {
+      setHighlightId(newProductId);
 
-        setProducts(response.data);
-      } catch (error) {
-        console.error("Error fetching products", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      const timer = setTimeout(() => {
+        setHighlightId(null);
+      }, 5000);
 
-    fetchProducts();
-  }, []);
+      return () => clearTimeout(timer);
+    }
+  }, [newProductId]);
+
+  // Fetch Products using Redux
+  useEffect(() => {
+    dispatch(fetchProducts());
+  }, [dispatch]);
 
   // Search and Filter
   const filteredProducts = products.filter(
     (product) =>
       product.name.toLowerCase().includes(search.toLowerCase()) &&
       (category === "" ||
-        product.category.toLowerCase() === category.toLowerCase()),
+        product.category.toLowerCase() === category.toLowerCase())
   );
 
   // Sorting
@@ -57,7 +69,7 @@ function Products() {
 
   // Find newly added product page
   const productIndex = sortedProducts.findIndex(
-    (product) => product._id === newProductId,
+    (product) => product._id === highlightId
   );
 
   const newProductPage =
@@ -66,7 +78,9 @@ function Products() {
       : null;
 
   // Pagination
-  const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
+  const totalPages = Math.ceil(
+    sortedProducts.length / productsPerPage
+  );
 
   const page =
     newProductPage !== null
@@ -76,22 +90,46 @@ function Products() {
   const startIndex = (page - 1) * productsPerPage;
   const endIndex = startIndex + productsPerPage;
 
-  const currentProducts = sortedProducts.slice(startIndex, endIndex);
+  const currentProducts = sortedProducts.slice(
+    startIndex,
+    endIndex
+  );
 
+  // Display Products
   const renderProductsList = currentProducts.map((product) => (
-    <ProductCard key={product._id} product={product} />
+    <ProductCard
+      key={product._id}
+      product={product}
+      isNew={product._id === highlightId}
+    />
   ));
+
+  // Loading UI
+  if (loading) {
+    return (
+      <p className="text-center mt-10 text-gray-500">
+        Loading products...
+      </p>
+    );
+  }
+
+  // Error UI
+  if (error) {
+    return (
+      <p className="text-center mt-10 text-red-500">
+        {error}
+      </p>
+    );
+  }
 
   return (
     <div className="bg-slate-50 min-h-screen p-6">
-      <h2 className="text-3xl font-bold text-blue-950 mb-6">Our Products</h2>
+      <h2 className="text-3xl font-bold text-blue-950 mb-6">
+        Our Products
+      </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-        {loading ? (
-          <p className="col-span-full text-center text-gray-500 py-12">
-            Loading products...
-          </p>
-        ) : currentProducts.length === 0 ? (
+        {currentProducts.length === 0 ? (
           <p className="col-span-full text-center text-gray-500 py-12">
             No products found.
           </p>
@@ -100,13 +138,14 @@ function Products() {
         )}
       </div>
 
-      {!loading && totalPages > 1 && (
+      {totalPages > 1 && (
         <div className="flex justify-center items-center gap-3 mt-8 mb-6">
           {Array.from({ length: totalPages }, (_, index) => (
             <button
               key={index}
               onClick={() => {
                 setCurrentPage(index + 1);
+                setHighlightId(null);
 
                 navigate("/products", {
                   replace: true,
@@ -119,7 +158,7 @@ function Products() {
                   : "bg-gray-100 text-gray-700 hover:bg-blue-100"
               }`}
             >
-              {index + 1} 
+              {index + 1}
             </button>
           ))}
         </div>
